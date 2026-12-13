@@ -64,14 +64,15 @@ Labor beenden: `docker compose down`. Eure Daten bleiben erhalten.
 
 Bitte der Reihe nach lesen. Jeder Ordner hat eine eigene Anleitung.
 
-| Phase | Inhalt | Vorschlag |
+| Phase | Inhalt | Verantwortlich |
 |---|---|---|
-| [00 Vorbereitung](00-vorbereitung/README.md) | Docker, Netze, Server | alle |
-| [01 Access Point](01-access-point/README.md) | Adressen und Namen verteilen | Person 1 |
-| [02 Firewall](02-firewall/README.md) | 3 Skripte: offen, geschlossen, Unternehmen | Person 2 |
-| [03 IDS](03-ids/README.md) | Angriffe mit Suricata erkennen | Person 3 |
-| [04 Pentests](04-pentests/README.md) | 6 Angriffe und Vergleich | Person 4 |
+| [00 Vorbereitung](00-vorbereitung/README.md) | Docker, Netze, Server | Anas |
+| [01 Access Point](01-access-point/README.md) | Adressen und Namen verteilen | Marx |
+| [02 Firewall](02-firewall/README.md) | 3 Skripte: offen, geschlossen, Unternehmen | Mazen |
+| [03 IDS](03-ids/README.md) | Angriffe mit Suricata erkennen | Leho |
+| [04 Pentests](04-pentests/README.md) | 6 Angriffe und Vergleich | Marx |
 | [05 Dokumentation](05-dokumentation/DOKUMENTATION.md) | Bericht und [Präsentation](05-dokumentation/PRAESENTATION.md) | alle |
+| [06 Live-Vorführung](06-live-vorfuehrung/README.md) | Anleitung für jeden, zum Vorführen am Board | alle |
 
 ## Wo liegen die Daten?
 
