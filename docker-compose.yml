@@ -1,0 +1,108 @@
+# SWDS-Sicherheitslabor: Projektaufgabe 1 ohne Raspberry Pi
+# Start: docker compose up -d --build
+name: swds-labor
+
+services:
+  # Ersetzt den Raspberry Pi: Access Point (DHCP, DNS, NAT) und Firewall
+  firewall:
+    build: { context: ., dockerfile: 01-access-point/Dockerfile }
+    hostname: firewall
+    cap_add: [NET_ADMIN, NET_RAW]
+    sysctls:
+      net.ipv4.ip_forward: 1
+      net.ipv6.conf.all.disable_ipv6: 1
+    volumes:
+      - ./01-access-point/dnsmasq.conf:/etc/dnsmasq.conf:ro
+      - ./02-firewall:/firewall:ro
+      - ./data/firewall:/data
+    networks:
+      internet: { ipv4_address: 10.10.0.2 }
+      betrieb: { ipv4_address: 10.20.0.2 }
+      produktion: { ipv4_address: 10.30.0.2 }
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/bereit"]
+      interval: 2s
+      retries: 30
+
+  # Intrusion Detection: hört auf allen Anschlüssen der Firewall mit
+  ids:
+    build: 03-ids
+    cap_add: [NET_ADMIN, NET_RAW]
+    network_mode: service:firewall
+    depends_on:
+      firewall: { condition: service_healthy, restart: true }
+    volumes:
+      - ./03-ids/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./03-ids/swds.rules:/etc/suricata/swds.rules:ro
+      - ./data/suricata:/data
+
+  server-betrieb:
+    build: 00-vorbereitung/server
+    hostname: server-betrieb
+    cap_add: [NET_ADMIN]
+    environment: { ROLLE: betrieb, GATEWAY: 10.20.0.2 }
+    volumes: ["./data/server-betrieb:/data"]
+    networks:
+      betrieb: { ipv4_address: 10.20.0.10 }
+
+  server-produktion:
+    build: 00-vorbereitung/server
+    hostname: server-produktion
+    cap_add: [NET_ADMIN]
+    environment: { ROLLE: produktion, GATEWAY: 10.30.0.2 }
+    volumes: ["./data/server-produktion:/data"]
+    networks:
+      produktion: { ipv4_address: 10.30.0.10 }
+
+  # Steht für eine beliebige Webseite im Internet
+  internet-server:
+    build: 00-vorbereitung/server
+    hostname: internet-server
+    cap_add: [NET_ADMIN]
+    environment: { ROLLE: internet }
+    networks:
+      internet: { ipv4_address: 10.10.0.80 }
+
+  # Arbeitsplatz der Konstruktion: holt sich seine Adresse per DHCP wie ein WLAN-Gerät
+  client-konstruktion:
+    build: 04-pentests
+    hostname: client-konstruktion
+    cap_add: [NET_ADMIN, NET_RAW]
+    command: ["bash", "/usr/local/bin/dhcp-client"]
+    depends_on:
+      firewall: { condition: service_healthy }
+    networks:
+      betrieb:
+        ipv4_address: 10.20.0.250
+        mac_address: "02:42:0a:14:00:32"
+
+  angreifer-aussen:
+    build: 04-pentests
+    hostname: angreifer-aussen
+    cap_add: [NET_ADMIN, NET_RAW]
+    environment: { SEITE: aussen, FIREWALL: 10.10.0.2 }
+    volumes: &pentest
+      - ./data/pentests:/data
+      - ./data/firewall:/firewall-data:ro
+      - ./data/suricata:/suricata:ro
+    networks:
+      internet: { ipv4_address: 10.10.0.66 }
+
+  angreifer-innen:
+    build: 04-pentests
+    hostname: angreifer-innen
+    cap_add: [NET_ADMIN, NET_RAW]
+    environment: { SEITE: innen, FIREWALL: 10.20.0.2 }
+    volumes: *pentest
+    networks:
+      betrieb: { ipv4_address: 10.20.0.66 }
+
+# Ohne Masquerade hat kein Container Zugang zum echten Internet: das Labor bleibt unter sich.
+x-netz: &netz
+  driver: bridge
+  driver_opts: { com.docker.network.bridge.enable_ip_masquerade: "false" }
+
+networks:
+  internet: { <<: *netz, ipam: { config: [{ subnet: 10.10.0.0/24, gateway: 10.10.0.1 }] } }
+  betrieb: { <<: *netz, ipam: { config: [{ subnet: 10.20.0.0/24, gateway: 10.20.0.1 }] } }
+  produktion: { <<: *netz, ipam: { config: [{ subnet: 10.30.0.0/24, gateway: 10.30.0.1 }] } }

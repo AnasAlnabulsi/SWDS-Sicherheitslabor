@@ -1,0 +1,5 @@
+# Skripte müssen auch unter Windows Linux-Zeilenenden behalten, sonst starten die Container nicht.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.pptx binary

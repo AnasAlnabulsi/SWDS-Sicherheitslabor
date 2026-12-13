@@ -1,0 +1,37 @@
+%YAML 1.1
+---
+# Einfache Suricata-Einstellung für das Labor
+vars:
+  address-groups:
+    HOME_NET: "[10.20.0.0/24,10.30.0.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+    BETRIEB: "10.20.0.0/24"
+    PRODUKTION: "10.30.0.0/24"
+    FIREWALL: "[10.10.0.2,10.20.0.2,10.30.0.2]"
+    KONSTRUKTION: "10.20.0.50"
+
+default-rule-path: /etc/suricata
+rule-files:
+  - swds.rules
+
+af-packet:
+  - interface: default
+    cluster-type: cluster_flow
+    defrag: yes
+
+stats:
+  enabled: no
+
+outputs:
+  - eve-log:              # alle Alarme als Daten, eine Zeile pro Alarm
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+
+logging:
+  default-log-level: notice
+  outputs:
+    - console:
+        enabled: yes

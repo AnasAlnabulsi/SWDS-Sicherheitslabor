@@ -1,0 +1,16 @@
+# Eigene Regeln für die Werft SWDS. Suricata meldet nur, es blockiert nicht.
+
+# 1: Viele Verbindungsversuche in kurzer Zeit = Portscan
+alert tcp any any -> [$HOME_NET,$FIREWALL] any (msg:"SWDS Portscan"; flow:to_server; flags:S; threshold:type both, track by_src, count 15, seconds 10; classtype:attempted-recon; sid:1000001; rev:1;)
+
+# 2: Dateifreigabe aus dem Internet. Darüber verbreitet sich oft Ransomware.
+alert tcp $EXTERNAL_NET any -> $HOME_NET 445 (msg:"SWDS Dateizugriff (SMB) aus dem Internet"; flow:to_server; flags:S; threshold:type limit, track by_src, count 1, seconds 10; classtype:attempted-admin; sid:1000002; rev:1;)
+
+# 3: Büro will auf Produktionsserver, ist aber nicht der Konstruktions-PC
+alert tcp [$BETRIEB,!$KONSTRUKTION,!10.20.0.2] any -> $PRODUKTION any (msg:"SWDS Unerlaubter Zugriff Betrieb auf Produktion"; flow:to_server; flags:S; threshold:type limit, track by_src, count 1, seconds 10; classtype:policy-violation; sid:1000003; rev:1;)
+
+# 4: Fernwartung mit TeamViewer
+alert tcp any any -> [$HOME_NET,$FIREWALL] 5938 (msg:"SWDS Fernwartung TeamViewer"; flow:to_server; flags:S; threshold:type limit, track by_src, count 1, seconds 10; classtype:policy-violation; sid:1000004; rev:1;)
+
+# 5: Ping aus dem Internet = jemand sucht erreichbare Geräte
+alert icmp $EXTERNAL_NET any -> [$HOME_NET,$FIREWALL] any (msg:"SWDS Ping aus dem Internet"; itype:8; threshold:type limit, track by_src, count 1, seconds 10; classtype:network-scan; sid:1000005; rev:1;)
