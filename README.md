@@ -72,7 +72,7 @@ Bitte der Reihe nach lesen. Jeder Ordner hat eine eigene Anleitung.
 | [03 IDS](03-ids/README.md) | Angriffe mit Suricata erkennen | Leho |
 | [04 Pentests](04-pentests/README.md) | 6 Angriffe und Vergleich | Marx |
 | [05 Dokumentation](05-dokumentation/DOKUMENTATION.md) | Bericht und [Präsentation](05-dokumentation/PRAESENTATION.md) | alle |
-| [06 Live-Vorführung](06-live-vorfuehrung/README.md) | Anleitung für jeden, zum Vorführen am Board | alle |
+| [06 Live-Vorführung](06-live-vorfuehrung/README.md) | Schritte 1 bis 18: Befehl und Erklärung | alle |
 
 ## Wo liegen die Daten?
 
